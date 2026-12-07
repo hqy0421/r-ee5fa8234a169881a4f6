@@ -1,0 +1,40 @@
+{
+  "kind": "seamgrade-old-board",
+  "version": 1,
+  "size": "L",
+  "name": "Lantern jacket old board re-measure (L)",
+  "units": "mm",
+  "note": "Hand-copied from the old L board. Row order is the copy order, not the point order. On the back side seam the feature name 'side' was used for the two ring vertices and for the quadratic handle; the role and coordinates identify which physical point each row is.",
+  "pieces": [
+    {
+      "piece": "collar",
+      "records": [
+        { "name": "roll", "x": 54.5, "y": 50 },
+        { "name": "outer-right", "x": 109, "y": 36 },
+        { "name": "right", "x": 109, "y": 0 },
+        { "name": "outer-left", "x": 0, "y": 36 },
+        { "name": "left", "x": 0, "y": 0 }
+      ]
+    },
+    {
+      "piece": "back",
+      "records": [
+        { "label": "side", "role": "control", "x": -26, "y": 87 },
+        { "label": "neck", "x": 109, "y": 0 },
+        { "label": "hem", "x": 109, "y": 174 },
+        { "label": "side", "role": "vertex", "x": 0, "y": 174 },
+        { "label": "side", "role": "vertex", "x": 0, "y": 0 }
+      ]
+    },
+    {
+      "piece": "front",
+      "records": [
+        { "label": "side-curve", "x": 156, "y": 87 },
+        { "label": "hem", "x": 0, "y": 174 },
+        { "label": "hip", "x": 130, "y": 174 },
+        { "label": "shoulder", "x": 130, "y": 0 },
+        { "label": "neck", "x": 0, "y": 0 }
+      ]
+    }
+  ]
+}

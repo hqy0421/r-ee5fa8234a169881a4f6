@@ -5,9 +5,11 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 from seamgrade import model, patterns, walking
+from seamgrade.grade import old_board
 
 
 SAMPLE = Path(__file__).resolve().parents[1] / "samples" / "lantern.json"
+SAMPLE_BOARD = Path(__file__).resolve().parents[1] / "samples" / "old-board-L.json"
 INK = "#203443"
 PAPER = "#f8faf8"
 SEW = "#396e94"
@@ -23,6 +25,8 @@ class Desk(ttk.Frame):
         self.path = path
         self.dirty = False
         self.proof = None
+        self.board_report = None
+        self.board_report_text = None
         self.point = tk.StringVar()
         self.dx, self.dy = tk.StringVar(), tk.StringVar()
         self.reverse = tk.BooleanVar()
@@ -50,6 +54,8 @@ class Desk(ttk.Frame):
                               ("Export SVG…", self.export_dialog)):
             ttk.Button(bar, text=title, command=action).pack(side="left", padx=(0, 6))
         ttk.Button(bar, text="Open workroom…", command=self.open_workroom).pack(side="left", padx=(0, 6))
+        self.merge_button = ttk.Button(bar, text="Merge old-board…", command=self.merge_board_dialog)
+        self.merge_button.pack(side="left", padx=(0, 6))
         ttk.Label(bar, text="Size").pack(side="left", padx=(16, 6))
         self.size_box = ttk.Combobox(bar, state="readonly", width=8)
         self.size_box.pack(side="left")
@@ -319,6 +325,69 @@ class Desk(ttk.Frame):
         drawer.grab_set()
         return drawer
 
+    def merge_board_dialog(self):
+        path = filedialog.askopenfilename(
+            parent=self.root,
+            title="Open old-board measurement sheet",
+            filetypes=[("Old-board sheet", "*.json *.csv *.tsv"),
+                       ("JSON old-board", "*.json"),
+                       ("CSV table", "*.csv *.tsv *.txt"),
+                       ("All files", "*.*")])
+        if path:
+            self.merge_board_path(Path(path))
+
+    def merge_board_path(self, path):
+        """Merge an old-board sheet by path; also drives the UI walkthrough.
+
+        The sheet itself identifies the one size its measurements belong to,
+        so its declared size wins over the workbench selector.  The selector is
+        only used as a fallback for sheets that omit a size.
+        """
+        path = Path(path)
+        try:
+            document = old_board.load_board(path)
+            sheet_size = document[0]
+            target_size = sheet_size or self.size_box.get() or None
+            result = old_board.merge_old_board(
+                self.project, document, size=target_size, source=path.name)
+        except (OSError, ValueError) as exc:
+            messagebox.showerror("Old-board merge", str(exc), parent=self.root)
+            self.status.set(f"Old-board merge failed · {exc}")
+            return None
+        return self.show_board_result(result, path.name)
+
+    def show_board_result(self, result, source=""):
+        if result.ok:
+            self.project = result.project
+            self.dirty = True
+            self.size_box.set(result.size)
+            self.proof = patterns.prepare(self.project, result.size)
+            self.point_changed()
+            self.refresh_matches()
+            self.update_status()
+            matched = len({(c.piece, c.point) for c in result.correspondences})
+            self.status.set(
+                f"Old-board merged · {result.size} · {matched} point(s) matched by physical "
+                f"identity · {source} · this size stays editable; walk and SVG use the merged shape")
+        else:
+            self.update_status()
+            self.status.set(
+                f"Old-board merge blocked · {result.size} kept unchanged · "
+                f"{len(result.rechecks)} item(s) need re-measurement — see report")
+        self.open_board_report(result)
+        return result
+
+    def open_board_report(self, result):
+        if self.board_report is not None:
+            try:
+                self.board_report.destroy()
+            except tk.TclError:
+                pass
+        window = BoardReportWindow(self.root, result.report(), result.ok)
+        self.board_report = window
+        self.board_report_text = window.text
+        return window
+
     def open_path(self, path):
         project = model.load(path)
         self.project, self.path, self.dirty = project, path, False
@@ -368,6 +437,36 @@ class Desk(ttk.Frame):
             action(path)
         except (OSError, ValueError) as exc:
             messagebox.showerror("Pattern file", str(exc), parent=self.root)
+
+
+class BoardReportWindow(tk.Toplevel):
+    """Non-modal report for an old-board merge: mappings or re-measure items."""
+
+    def __init__(self, master, text, ok):
+        super().__init__(master)
+        self.title("Old-board merge report")
+        self.geometry("780x500")
+        self.minsize(560, 340)
+        heading = "Merge applied — the size now uses the measured shape" if ok \
+            else "Merge blocked — this size is unchanged; re-measure the listed items"
+        ttk.Label(self, text=heading, style="Heading.TLabel",
+                  wraplength=720).pack(anchor="w", padx=12, pady=(10, 4))
+        frame = ttk.Frame(self)
+        frame.pack(fill="both", expand=True, padx=12)
+        self.text = tk.Text(frame, wrap="word", width=98, height=24, bg=PAPER,
+                            relief="solid", borderwidth=1, font=("TkFixedFont", 10),
+                            spacing1=1, spacing3=2)
+        scroll = ttk.Scrollbar(frame, orient="vertical", command=self.text.yview)
+        self.text.configure(yscrollcommand=scroll.set)
+        scroll.pack(side="right", fill="y")
+        self.text.pack(side="left", fill="both", expand=True)
+        self.text.insert("1.0", text)
+        self.text.configure(state="disabled")
+        bar = ttk.Frame(self)
+        bar.pack(fill="x", padx=12, pady=10)
+        ttk.Button(bar, text="Close", command=self.destroy).pack(side="right")
+        self.protocol("WM_DELETE_WINDOW", self.destroy)
+        self.transient(master)
 
 
 def main():
