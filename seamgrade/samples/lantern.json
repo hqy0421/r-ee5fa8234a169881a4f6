@@ -1,0 +1,334 @@
+{
+  "version": 1,
+  "name": "Lantern jacket",
+  "base": "M",
+  "sizes": [
+    "S",
+    "M",
+    "L"
+  ],
+  "pieces": [
+    {
+      "id": "front",
+      "name": "Jacket front",
+      "allowance": 10,
+      "points": {
+        "neck": [
+          0,
+          0
+        ],
+        "shoulder": [
+          120,
+          0
+        ],
+        "hip": [
+          120,
+          160
+        ],
+        "hem": [
+          0,
+          160
+        ],
+        "side-curve": [
+          146,
+          80
+        ]
+      },
+      "edges": [
+        {
+          "id": "top",
+          "start": "neck",
+          "end": "shoulder"
+        },
+        {
+          "id": "side",
+          "start": "shoulder",
+          "end": "hip",
+          "control": "side-curve"
+        },
+        {
+          "id": "hem",
+          "start": "hip",
+          "end": "hem"
+        },
+        {
+          "id": "opening",
+          "start": "hem",
+          "end": "neck"
+        }
+      ],
+      "notches": [
+        {
+          "name": "Waist",
+          "edge": "side",
+          "fraction": 0.28
+        },
+        {
+          "name": "Lower ease",
+          "edge": "side",
+          "fraction": 0.67
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "name": "Jacket back",
+      "allowance": 10,
+      "points": {
+        "shoulder": [
+          0,
+          0
+        ],
+        "neck": [
+          100,
+          0
+        ],
+        "hem": [
+          100,
+          160
+        ],
+        "hip": [
+          0,
+          160
+        ],
+        "side-curve": [
+          -26,
+          80
+        ]
+      },
+      "edges": [
+        {
+          "id": "top",
+          "start": "shoulder",
+          "end": "neck"
+        },
+        {
+          "id": "center",
+          "start": "neck",
+          "end": "hem"
+        },
+        {
+          "id": "hem",
+          "start": "hem",
+          "end": "hip"
+        },
+        {
+          "id": "side",
+          "start": "hip",
+          "end": "shoulder",
+          "control": "side-curve"
+        }
+      ],
+      "notches": [
+        {
+          "name": "Waist",
+          "edge": "side",
+          "fraction": 0.72
+        },
+        {
+          "name": "Lower ease",
+          "edge": "side",
+          "fraction": 0.33
+        },
+        {
+          "name": "Collar stay",
+          "edge": "top",
+          "fraction": 0.42
+        }
+      ]
+    },
+    {
+      "id": "collar",
+      "name": "Back collar",
+      "allowance": 6,
+      "points": {
+        "left": [
+          0,
+          0
+        ],
+        "right": [
+          100,
+          0
+        ],
+        "outer-right": [
+          100,
+          36
+        ],
+        "outer-left": [
+          0,
+          36
+        ],
+        "roll": [
+          50,
+          50
+        ]
+      },
+      "edges": [
+        {
+          "id": "attachment",
+          "start": "left",
+          "end": "right"
+        },
+        {
+          "id": "end-right",
+          "start": "right",
+          "end": "outer-right"
+        },
+        {
+          "id": "roll",
+          "start": "outer-right",
+          "end": "outer-left",
+          "control": "roll"
+        },
+        {
+          "id": "end-left",
+          "start": "outer-left",
+          "end": "left"
+        }
+      ],
+      "notches": [
+        {
+          "name": "Collar stay",
+          "edge": "attachment",
+          "fraction": 0.42
+        }
+      ]
+    }
+  ],
+  "deltas": {
+    "S": {
+      "front": {
+        "shoulder": [
+          -8,
+          0
+        ],
+        "hip": [
+          -8,
+          -12
+        ],
+        "hem": [
+          0,
+          -12
+        ],
+        "side-curve": [
+          -8,
+          -6
+        ]
+      },
+      "back": {
+        "neck": [
+          -7,
+          0
+        ],
+        "hem": [
+          -7,
+          -12
+        ],
+        "hip": [
+          0,
+          -12
+        ],
+        "side-curve": [
+          0,
+          -6
+        ]
+      },
+      "collar": {
+        "right": [
+          -7,
+          0
+        ],
+        "outer-right": [
+          -7,
+          0
+        ],
+        "roll": [
+          -3.5,
+          0
+        ]
+      }
+    },
+    "L": {
+      "front": {
+        "shoulder": [
+          10,
+          0
+        ],
+        "hip": [
+          10,
+          14
+        ],
+        "hem": [
+          0,
+          14
+        ],
+        "side-curve": [
+          10,
+          7
+        ]
+      },
+      "back": {
+        "neck": [
+          9,
+          0
+        ],
+        "hem": [
+          9,
+          14
+        ],
+        "hip": [
+          0,
+          14
+        ],
+        "side-curve": [
+          -48,
+          7
+        ]
+      },
+      "collar": {
+        "right": [
+          9,
+          0
+        ],
+        "outer-right": [
+          9,
+          0
+        ],
+        "roll": [
+          4.5,
+          0
+        ]
+      }
+    }
+  },
+  "matches": [
+    {
+      "id": "body-side",
+      "name": "Jacket side",
+      "left": [
+        "front",
+        "side"
+      ],
+      "right": [
+        "back",
+        "side"
+      ],
+      "reverse": true,
+      "tolerance": 1
+    },
+    {
+      "id": "collar",
+      "name": "Back neckline",
+      "left": [
+        "back",
+        "top"
+      ],
+      "right": [
+        "collar",
+        "attachment"
+      ],
+      "reverse": false,
+      "tolerance": 1
+    }
+  ]
+}
